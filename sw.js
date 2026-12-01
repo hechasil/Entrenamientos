@@ -1,5 +1,5 @@
 // Mis Entrenos: funciona sin internet. Sube el número de versión cuando cambies archivos.
-const CACHE = 'misentrenos-v2';
+const CACHE = 'misentrenos-v3';
 const IMG_CACHE = 'misentrenos-img';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
