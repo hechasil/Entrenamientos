@@ -514,12 +514,12 @@ const IMG = {
 };
 const imgOf = id => IMG[id] ? IMG_BASE + IMG[id] + '/' : null;
 const videoOf = e => e.video || `https://www.youtube.com/results?search_query=${encodeURIComponent(e.name + ' técnica correcta')}`;
-// [ejercicio, series, reps objetivo, superserie con el siguiente]
+// Calistenia + estética, 3 series. [ejercicio, series, reps objetivo, superserie con el siguiente, descanso]
 const ROUTINE_SEED = [
-  ['Upper A · Calistenia', [['dominadas',3,'5–8',1],['dips',3,'6–10'],['remo-mancuerna',2,'8–12',1],['pike-pushups',2,'6–10'],['laterales-mancuerna',2,'12–20',1],['hollow',2,'20–40 s']]],
-  ['Lower A', [['bulgara',3,'6–10 c/pierna',1],['plancha',2,'30–45 s'],['rumano',2,'6–10',1],['pantorrilla-pie',2,'10–15'],['curl-femoral-acostado',2,'10–15']]],
-  ['Upper B · Estética', [['jalon',2,'8–12',1],['press-inclinado-mancuernas',2,'8–12'],['laterales-polea',2,'12–20',1],['face-pull',2,'12–15'],['curl-inclinado',2,'10–15',1],['ext-triceps-polea',2,'10–15'],['lagartijas',2,'al fallo',1],['elev-piernas',2,'8–12']]],
-  ['Lower B', [['prensa',2,'8–12',1],['tuck-lsit',2,'10–20 s'],['hip-thrust',2,'8–12',1],['extension-cuadriceps',2,'12–15'],['pistol-caja',2,'5 c/pierna']]],
+  ['Upper A · Calistenia', [['dominadas',3,'5–8',1,120],['dips',3,'6–10',0,120],['remo-mancuerna',3,'8–12 c/brazo',1,90],['pike-pushups',3,'6–10',0,90],['laterales-mancuerna',4,'12–20',1,60],['hollow',2,'20–40 s',0,60]]],
+  ['Lower A', [['bulgara',3,'6–10 c/pierna',1,120],['plancha',2,'30–45 s',0,120],['rumano',3,'6–10',1,90],['pantorrilla-pie',3,'10–15',0,90],['curl-femoral-acostado',3,'10–15',1,60],['laterales-polea',4,'12–20 c/brazo',0,60]]],
+  ['Upper B · Estética', [['jalon',3,'8–12',1,90],['press-inclinado-mancuernas',3,'8–12',0,90],['laterales-polea',4,'12–20 c/brazo',1,60],['face-pull',3,'12–15',0,60],['curl-inclinado',3,'10–15',1,60],['ext-triceps-polea',3,'10–15',0,60],['lagartijas',3,'al fallo',1,60],['elev-piernas',2,'8–12',0,60]]],
+  ['Lower B', [['prensa',3,'8–12',1,120],['tuck-lsit',2,'10–20 s',0,120],['hip-thrust',3,'8–12',1,90],['extension-cuadriceps',3,'12–15',0,90],['pistol-caja',2,'5 c/pierna',1,60],['pantorrilla-sentado',3,'12–15',0,60]]],
   ['Mínimo · 15 min', [['dominadas',2,'5–8',1],['dips',2,'6–10',1],['bulgara',2,'6–10 c/pierna']]],
 ];
 // Split completo de ~45–50 min. [ejercicio, series, reps, superserie con el siguiente, descanso]
@@ -539,7 +539,7 @@ function defaults() {
     v: 1,
     ex: EX_SEED.map(([id, name, muscle, type]) => ({id, name, muscle, type})),
     routines: [...mkRoutines(ROUTINE_SEED), ...mkRoutines(ROUTINE_SEED2)],
-    workouts: [], body: [], seed: 2,
+    workouts: [], body: [], seed: 3,
     settings: {rest: 90, sound: true, wake: true, theme: 'auto', unit: 'kg'},
     active: null,
   };
@@ -556,6 +556,13 @@ function migrate(d) {
     for (const [id, name, muscle, type] of EX_SEED) if (!d.ex.some(e => e.id === id)) d.ex.push({id, name, muscle, type});
     d.routines.push(...mkRoutines(ROUTINE_SEED2));
     d.seed = 2;
+  }
+  if (d.seed < 3) { // rutinas de calistenia a 3 series + más laterales; conserva id e historial
+    for (const r of mkRoutines(ROUTINE_SEED.slice(0, 4))) {
+      const old = d.routines.find(x => x.name === r.name);
+      if (old) old.items = r.items; else d.routines.push(r);
+    }
+    d.seed = 3;
   }
   d.v = 1;
   return d;
